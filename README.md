@@ -109,11 +109,16 @@ does not delete the local workspace database at
 Before publishing a dogfood build:
 
 ```sh
-npm run release:check
+npm run release:ready
 ```
 
-This builds the app artifact, verifies the npm tarball contents, installs the
-package with a temporary global prefix, and opens the installed app.
+This verifies version compatibility, release docs, npm tarball contents, native
+app packaging, install/open/uninstall flow, and recovery guidance. For the final
+publish preflight, use `npm run release:ready:strict` after logging in to the
+target npm registry.
+
+The release checklist and compatibility policy live in
+[`docs/release.md`](docs/release.md).
 
 ## Run the CLI During Development
 

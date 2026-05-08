@@ -19,6 +19,8 @@
     "check:e2e": "./scripts/e2e-smoke.sh",
     "check:npm": "./scripts/check-npm-install-flow.sh",
     "release:check": "node ./scripts/check-release-package.js && ./scripts/check-npm-install-flow.sh",
+    "release:ready": "node ./scripts/check-release-readiness.js && npm run release:check",
+    "release:ready:strict": "node ./scripts/check-release-readiness.js --strict-git --registry-check && npm run release:check",
     "pack:dry-run": "npm pack --dry-run"
   },
   "files": [

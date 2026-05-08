@@ -110,12 +110,17 @@ This document keeps the build aligned with the product direction.
 
 ## Next Route
 
-1. Dogfood installability
-   - Add uninstall and recovery commands for npm-installed builds.
-   - Make `api-man doctor` useful for non-developer dogfood users.
-   - Keep install/update/uninstall guidance current in README.
+1. First dogfood npm publish
+   - Log in to the target npm registry.
+   - Run `npm run release:ready:strict`.
+   - Publish `api-man@0.1.0` or the chosen scoped private package.
+   - Tag the published commit.
 
-2. Native cURL import QA
+2. Environment management
+   - Finish environment add/delete/default variable editing.
+   - Decide and implement the Keychain-backed secret path.
+
+3. Native cURL import QA
    - Add AX coverage for the native Import cURL sheet when Accessibility
      permissions are available.
 

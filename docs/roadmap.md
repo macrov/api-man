@@ -39,7 +39,7 @@ Tasks:
 - [x] `api-man uninstall-app` removes the npm-installed app and manifest.
 - [x] Human-readable `api-man doctor` guidance for common install failures.
 - [x] Dogfood install/update/uninstall instructions in README.
-- [ ] GitHub Release or private npm registry checklist.
+- [x] GitHub Release or private npm registry checklist.
 
 ### 0.2 Editing Reliability
 
@@ -103,7 +103,7 @@ Tasks:
 
 ## Current Execution Queue
 
-1. Finish 0.1 dogfood installability.
+1. Publish the first npm dogfood build after registry login is available.
 2. Complete 0.3 environment management.
 3. Complete 0.2 editing reliability QA.
 4. Improve 0.4 history and cURL migration.
