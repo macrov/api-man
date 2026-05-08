@@ -1,0 +1,20 @@
+{
+  "name": "api-man",
+  "version": "0.1.0",
+  "description": "Native macOS API client CLI bridge with first-class request cases.",
+  "type": "module",
+  "bin": {
+    "api-man": "bin/api-man.js"
+  },
+  "scripts": {
+    "start": "node ./bin/api-man.js",
+    "check": "API_MAN_USE_FIXTURE=1 node ./bin/api-man.js list --json",
+    "check:sqlite": "API_MAN_STRICT_STORAGE=1 API_MAN_DB_PATH=/tmp/apiman-cli-check.sqlite node ./bin/api-man.js list --json",
+    "check:curl": "node ../scripts/check-curl-cli.js",
+    "check:mcp": "node ../scripts/check-mcp-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

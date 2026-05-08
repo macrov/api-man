@@ -1,0 +1,288 @@
+{
+  "workspace": {
+    "id": "ws_local",
+    "name": "Local Workspace"
+  },
+  "collections": [
+    {
+      "id": "col_user",
+      "name": "Demo API",
+      "description": "Runnable public demo requests backed by JSONPlaceholder.",
+      "folders": [
+        {
+          "id": "folder_user",
+          "name": "User",
+          "description": "JSONPlaceholder user requests.",
+          "requests": [
+            {
+          "id": "req_user_profile",
+          "name": "Get demo user",
+          "description": "Fetch a public JSONPlaceholder user by ID.",
+          "method": "GET",
+          "urlTemplate": "{{host}}/users/:userId",
+          "auth": {
+            "type": "none"
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "bodyMode": "none",
+          "bodyTemplate": "",
+          "tags": ["demo", "user"],
+          "aiSummary": "Runnable demo request for inspecting a public user JSON payload.",
+          "cases": [
+            {
+              "id": "case_user_normal",
+              "name": "Leanne Graham",
+              "description": "Fetch JSONPlaceholder user 1.",
+              "variables": {
+                "userId": "1"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": true,
+              "isLocked": true
+            },
+            {
+              "id": "case_user_frozen",
+              "name": "Clementine Bauch",
+              "description": "Fetch JSONPlaceholder user 3.",
+              "variables": {
+                "userId": "3"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": false,
+              "isLocked": true
+            }
+          ]
+            }
+          ]
+        },
+        {
+          "id": "folder_post",
+          "name": "Post",
+          "description": "JSONPlaceholder post requests.",
+          "requests": [
+            {
+          "id": "req_user_freeze",
+          "name": "Get demo post",
+          "description": "Fetch a public JSONPlaceholder post by ID.",
+          "method": "GET",
+          "urlTemplate": "{{host}}/posts/:postId",
+          "auth": {
+            "type": "none"
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "bodyMode": "none",
+          "bodyTemplate": "",
+          "tags": ["demo", "post"],
+          "aiSummary": "Runnable demo request for inspecting a public post JSON payload.",
+          "cases": [
+            {
+              "id": "case_freeze_test_user",
+              "name": "First post",
+              "description": "Fetch JSONPlaceholder post 1.",
+              "variables": {
+                "postId": "1"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": true,
+              "isLocked": true
+            },
+            {
+              "id": "case_post_second",
+              "name": "Second post",
+              "description": "Fetch JSONPlaceholder post 2.",
+              "variables": {
+                "postId": "2"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": false,
+              "isLocked": true
+            }
+          ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "col_http_echo",
+      "name": "HTTP Echo",
+      "description": "Public httpbin.org requests for testing params, bodies, headers, and auth.",
+      "folders": [
+        {
+          "id": "folder_http_echo",
+          "name": "Echo",
+          "description": "httpbin requests that echo sent params, bodies, headers, and auth.",
+          "requests": [
+            {
+          "id": "req_echo_get",
+          "name": "Echo query",
+          "description": "Send a GET request to httpbin and inspect echoed query values.",
+          "method": "GET",
+          "urlTemplate": "{{echoHost}}/get?source=apiman&case=:caseName",
+          "auth": {
+            "type": "none"
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "bodyMode": "none",
+          "bodyTemplate": "",
+          "tags": ["demo", "echo", "params"],
+          "aiSummary": "Runnable public httpbin GET demo. Useful for checking case variables and echoed request metadata.",
+          "cases": [
+            {
+              "id": "case_echo_get_quick",
+              "name": "Quick echo",
+              "description": "Echo a quick query case.",
+              "variables": {
+                "caseName": "quick"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": true,
+              "isLocked": true
+            },
+            {
+              "id": "case_echo_get_audit",
+              "name": "Audit echo",
+              "description": "Echo a second query case for quick switching.",
+              "variables": {
+                "caseName": "audit"
+              },
+              "headerOverrides": {
+                "x-demo-case": "audit"
+              },
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": false,
+              "isLocked": true
+            }
+          ]
+        },
+        {
+          "id": "req_echo_json",
+          "name": "Echo JSON body",
+          "description": "POST JSON to httpbin and inspect the echoed payload.",
+          "method": "POST",
+          "urlTemplate": "{{echoHost}}/anything/orders",
+          "auth": {
+            "type": "none"
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "bodyMode": "json",
+          "bodyTemplate": "{\n  \"orderId\": \"{{orderId}}\",\n  \"amount\": {{amount}},\n  \"currency\": \"{{currency}}\",\n  \"note\": \"{{note}}\"\n}",
+          "tags": ["demo", "echo", "body"],
+          "aiSummary": "Runnable public httpbin POST demo for inspecting echoed JSON bodies.",
+          "cases": [
+            {
+              "id": "case_echo_json_small",
+              "name": "Small order",
+              "description": "Echo a small order JSON payload.",
+              "variables": {
+                "orderId": "A-1001",
+                "amount": "42",
+                "currency": "USD",
+                "note": "case-small"
+              },
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": true,
+              "isLocked": true
+            },
+            {
+              "id": "case_echo_json_refund",
+              "name": "Refund order",
+              "description": "Echo an alternate order JSON payload.",
+              "variables": {
+                "orderId": "R-2002",
+                "amount": "-15",
+                "currency": "USD",
+                "note": "case-refund"
+              },
+              "headerOverrides": {
+                "x-demo-case": "refund"
+              },
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": false,
+              "isLocked": true
+            }
+          ]
+        },
+        {
+          "id": "req_echo_bearer",
+          "name": "Echo bearer auth",
+          "description": "Call httpbin bearer auth with a demo token.",
+          "method": "GET",
+          "urlTemplate": "{{echoHost}}/bearer",
+          "auth": {
+            "type": "bearer",
+            "bearerToken": "{{demoToken}}"
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "bodyMode": "none",
+          "bodyTemplate": "",
+          "tags": ["demo", "echo", "auth"],
+          "aiSummary": "Runnable public httpbin bearer-auth demo. Shows auth handling while redacting tokens from AI-visible output.",
+          "cases": [
+            {
+              "id": "case_echo_bearer_demo",
+              "name": "Demo token",
+              "description": "Use the demoToken environment variable as a Bearer token.",
+              "variables": {},
+              "headerOverrides": {},
+              "bodyModeOverride": null,
+              "bodyOverride": "",
+              "isDefault": true,
+              "isLocked": true
+            }
+          ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "id": "env_test",
+      "slug": "demo",
+      "name": "Demo API",
+      "isDefault": true,
+      "variables": {
+        "host": "https://jsonplaceholder.typicode.com",
+        "echoHost": "https://httpbin.org",
+        "demoToken": "demo-token"
+      }
+    },
+    {
+      "id": "env_local",
+      "slug": "local",
+      "name": "Local",
+      "isDefault": false,
+      "variables": {
+        "host": "http://localhost:8080",
+        "echoHost": "https://httpbin.org",
+        "demoToken": "demo-token"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+.DS_Store
+
+# Swift Package Manager
+.build/
+DerivedData/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Release artifacts
+dist/
+
+# Local app data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

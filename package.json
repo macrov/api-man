@@ -1,0 +1,47 @@
+{
+  "name": "api-man",
+  "version": "0.1.0",
+  "description": "Native macOS API client with first-class request cases and AI-friendly local automation.",
+  "type": "module",
+  "bin": {
+    "api-man": "cli/bin/api-man.js"
+  },
+  "scripts": {
+    "prepack": "./scripts/package-macos-app.sh",
+    "postinstall": "node ./scripts/npm-postinstall.mjs",
+    "start": "node ./cli/bin/api-man.js",
+    "check": "API_MAN_USE_FIXTURE=1 node ./cli/bin/api-man.js list --json",
+    "check:sqlite": "API_MAN_STRICT_STORAGE=1 API_MAN_DB_PATH=/tmp/apiman-cli-check.sqlite node ./cli/bin/api-man.js list --json",
+    "check:cli": "node ./scripts/check-cli-contracts.js",
+    "check:curl": "node ./scripts/check-curl-cli.js",
+    "check:mcp": "node ./scripts/check-mcp-server.js",
+    "check:ui": "node ./scripts/check-ui-contrast.js && node ./scripts/check-editor-experience-rules.js && node ./scripts/check-ui-product-language.js",
+    "check:e2e": "./scripts/e2e-smoke.sh",
+    "check:npm": "./scripts/check-npm-install-flow.sh",
+    "release:check": "node ./scripts/check-release-package.js && ./scripts/check-npm-install-flow.sh",
+    "pack:dry-run": "npm pack --dry-run"
+  },
+  "files": [
+    "README.md",
+    "cli/bin",
+    "cli/lib",
+    "docs",
+    "fixtures",
+    "dist/ApiMan.app.zip",
+    "macos/ApiMan/Package.swift",
+    "macos/ApiMan/Package.resolved",
+    "macos/ApiMan/Sources",
+    "macos/ApiMan/Support/AppIcon.icns",
+    "macos/ApiMan/Support/Info.plist",
+    "scripts/build-macos-app.sh",
+    "scripts/package-macos-app.sh",
+    "scripts/npm-postinstall.mjs"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin"
+  ],
+  "license": "UNLICENSED"
+}
