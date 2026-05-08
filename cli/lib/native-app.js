@@ -23,6 +23,7 @@ export function nativeAppStatus() {
     installDir: defaultInstallDir(),
     packageVersion: readPackageVersion(),
     nativeAppVersion: appPath ? readAppBundleVersion(appPath) : null,
+    bundledAppAvailable: fs.existsSync(path.join(packageRoot(), "dist/ApiMan.app.zip")),
     currentSchemaVersion: CURRENT_SCHEMA_VERSION,
     manifest
   };
@@ -66,6 +67,40 @@ export function installNativeApp({ force = false, quiet = false } = {}) {
   }
 
   return targetPath;
+}
+
+export function uninstallNativeApp({ quiet = false } = {}) {
+  if (process.platform !== "darwin") {
+    throw new Error("APIMan native app uninstall is only supported on macOS.");
+  }
+
+  const targetPath = installedAppPath();
+  const filePath = manifestPath();
+  const removedApp = appExists(targetPath);
+  const removedManifest = fs.existsSync(filePath);
+
+  if (removedApp) {
+    stopNativeAppAt(targetPath);
+    fs.rmSync(targetPath, { recursive: true, force: true });
+  }
+  if (removedManifest) {
+    fs.rmSync(filePath, { force: true });
+  }
+
+  if (!quiet) {
+    if (removedApp || removedManifest) {
+      console.log(`Uninstalled APIMan native app from ${targetPath}`);
+    } else {
+      console.log(`APIMan native app was not installed at ${targetPath}`);
+    }
+  }
+
+  return {
+    appPath: targetPath,
+    removedApp,
+    manifestPath: filePath,
+    removedManifest
+  };
 }
 
 export function openNativeApp({ installIfMissing = true } = {}) {
@@ -123,6 +158,11 @@ function appExists(appPath) {
   }
 
   return fs.existsSync(path.join(appPath, "Contents/MacOS/ApiMan"));
+}
+
+function stopNativeAppAt(appPath) {
+  const executablePath = path.join(appPath, "Contents/MacOS/ApiMan");
+  spawnSync("pkill", ["-f", executablePath], { encoding: "utf8" });
 }
 
 function prepareNativeAppSource({ quiet }) {

@@ -29,7 +29,8 @@ import {
 import {
   installNativeApp,
   nativeAppStatus,
-  openNativeApp
+  openNativeApp,
+  uninstallNativeApp
 } from "../lib/native-app.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,6 +57,9 @@ switch (command) {
     break;
   case "install-app":
     installApp();
+    break;
+  case "uninstall-app":
+    uninstallApp();
     break;
   case "update":
     updateApp();
@@ -387,6 +391,7 @@ function printHelp() {
 Usage:
   api-man open
   api-man install-app
+  api-man uninstall-app
   api-man version
   api-man update
   api-man doctor [--json]
@@ -444,9 +449,28 @@ function openApp() {
 
 function installApp() {
   try {
-    const appPath = installNativeApp({ force: true });
+    const appPath = installNativeApp({ force: true, quiet: hasFlag(args, "--json") });
     if (hasFlag(args, "--json")) {
       printJson({ status: "installed", appPath });
+    }
+  } catch (error) {
+    if (hasFlag(args, "--json")) {
+      printJson({ status: "failed", error: errorMessage(error) });
+    } else {
+      console.error(errorMessage(error));
+    }
+    process.exitCode = 1;
+  }
+}
+
+function uninstallApp() {
+  try {
+    const result = uninstallNativeApp({ quiet: hasFlag(args, "--json") });
+    if (hasFlag(args, "--json")) {
+      printJson({
+        status: result.removedApp || result.removedManifest ? "uninstalled" : "not-installed",
+        ...result
+      });
     }
   } catch (error) {
     if (hasFlag(args, "--json")) {
@@ -483,20 +507,135 @@ function printDoctor() {
     swiftVersion: swift.status === 0 ? swift.stdout.split("\n")[0] : null,
     storage
   };
+  const guidedDoctor = addDoctorGuidance(doctor);
 
   if (hasFlag(args, "--json")) {
-    printJson(doctor);
+    printJson(guidedDoctor);
     return;
   }
 
-  console.log(`Platform: ${doctor.platform}`);
-  console.log(`Native app: ${doctor.installed ? doctor.appPath : "not installed"}`);
-  console.log(`Package: ${doctor.packageVersion}`);
-  console.log(`App version: ${doctor.nativeAppVersion ?? "not installed"}`);
-  console.log(`Install dir: ${doctor.installDir}`);
-  console.log(`Swift: ${doctor.swiftVersion ?? "not available"}`);
-  console.log(`Database: ${doctor.storage.databasePath}`);
-  console.log(`Schema: ${doctor.storage.schemaVersion ?? "not initialized"} / ${doctor.storage.currentSchemaVersion}`);
+  console.log(`Status: ${guidedDoctor.ready ? "ready" : "needs attention"}`);
+  console.log(`Platform: ${guidedDoctor.platform}`);
+  console.log(`Native app: ${guidedDoctor.installed ? guidedDoctor.appPath : "not installed"}`);
+  console.log(`Package: ${guidedDoctor.packageVersion}`);
+  console.log(`App version: ${guidedDoctor.nativeAppVersion ?? "not installed"}`);
+  console.log(`Install dir: ${guidedDoctor.installDir}`);
+  console.log(`Swift: ${guidedDoctor.swiftVersion ?? "not available"}`);
+  console.log(`Database: ${guidedDoctor.storage.databasePath}`);
+  console.log(`Schema: ${guidedDoctor.storage.schemaVersion ?? "not initialized"} / ${guidedDoctor.storage.currentSchemaVersion}`);
+
+  if (guidedDoctor.issues.length > 0) {
+    console.log("");
+    console.log("Issues:");
+    for (const issue of guidedDoctor.issues) {
+      console.log(`- ${issue.message}`);
+    }
+  }
+
+  console.log("");
+  console.log("Next steps:");
+  for (const action of guidedDoctor.actions) {
+    console.log(`- ${action}`);
+  }
+}
+
+function addDoctorGuidance(doctor) {
+  const issues = doctorIssues(doctor);
+  return {
+    ...doctor,
+    ready: issues.length === 0,
+    issues,
+    actions: doctorActions(issues)
+  };
+}
+
+function doctorIssues(doctor) {
+  const issues = [];
+
+  if (!doctor.supported) {
+    issues.push({
+      code: "platform_unsupported",
+      severity: "error",
+      message: "The native APIMan app only runs on macOS."
+    });
+  }
+
+  if (doctor.supported && !doctor.installed) {
+    issues.push({
+      code: "native_app_missing",
+      severity: "warning",
+      message: `The native app is not installed under ${doctor.installDir}.`
+    });
+  }
+
+  if (
+    doctor.supported &&
+    !doctor.installed &&
+    !doctor.bundledAppAvailable &&
+    !doctor.swiftAvailable
+  ) {
+    issues.push({
+      code: "native_build_unavailable",
+      severity: "error",
+      message: "No bundled app artifact was found, and Swift is not available for a source build."
+    });
+  }
+
+  if (
+    doctor.installed &&
+    doctor.packageVersion &&
+    doctor.nativeAppVersion &&
+    doctor.packageVersion !== doctor.nativeAppVersion
+  ) {
+    issues.push({
+      code: "native_app_version_mismatch",
+      severity: "warning",
+      message: `The CLI package is ${doctor.packageVersion}, but the installed app is ${doctor.nativeAppVersion}.`
+    });
+  }
+
+  if (doctor.storage.error) {
+    issues.push({
+      code: "storage_check_failed",
+      severity: "error",
+      message: `Storage check failed: ${doctor.storage.error}`
+    });
+  } else if (doctor.storage.compatible === false) {
+    issues.push({
+      code: "storage_schema_too_new",
+      severity: "error",
+      message: `The workspace database schema is ${doctor.storage.schemaVersion}, but this package supports ${doctor.storage.currentSchemaVersion}.`
+    });
+  }
+
+  return issues;
+}
+
+function doctorActions(issues) {
+  if (issues.length === 0) {
+    return ["No action needed. Run `api-man open` to start APIMan."];
+  }
+
+  const actions = [];
+  const codes = new Set(issues.map((issue) => issue.code));
+
+  if (codes.has("platform_unsupported")) {
+    actions.push("Use the native app on macOS. CLI inspection commands can still run where supported.");
+  }
+  if (codes.has("native_app_missing") || codes.has("native_app_version_mismatch")) {
+    actions.push("Run `api-man update` to install or refresh ApiMan.app.");
+  }
+  if (codes.has("native_build_unavailable")) {
+    actions.push("Install a package with `dist/ApiMan.app.zip`, or install Xcode Command Line Tools for Swift builds.");
+  }
+  if (codes.has("storage_schema_too_new")) {
+    actions.push("Install a newer APIMan package before opening this workspace.");
+  }
+  if (codes.has("storage_check_failed")) {
+    actions.push("Run `api-man storage --init` to initialize storage, then rerun `api-man doctor`.");
+  }
+
+  return [...new Set(actions)];
 }
 
 function importCurl(argv) {

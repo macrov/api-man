@@ -110,9 +110,16 @@ This document keeps the build aligned with the product direction.
 
 ## Next Route
 
-1. Native cURL import QA
+1. Dogfood installability
+   - Add uninstall and recovery commands for npm-installed builds.
+   - Make `api-man doctor` useful for non-developer dogfood users.
+   - Keep install/update/uninstall guidance current in README.
+
+2. Native cURL import QA
    - Add AX coverage for the native Import cURL sheet when Accessibility
      permissions are available.
+
+The longer product roadmap is tracked in [`roadmap.md`](roadmap.md).
 
 ## Things To Avoid For Now
 

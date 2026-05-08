@@ -71,7 +71,9 @@ Useful commands:
 ```sh
 api-man open
 api-man update
+api-man uninstall-app
 api-man doctor --json
+api-man storage --json
 api-man list
 api-man run "Get demo post" --case "First post" --env demo --json
 ```
@@ -85,6 +87,24 @@ For local verification without touching your real global npm prefix:
 Set `API_MAN_SKIP_NATIVE_INSTALL=1` to install only the CLI, or
 `API_MAN_APP_INSTALL_DIR=/path/to/Applications` to change where the app is
 copied.
+
+Dogfood recovery commands:
+
+```sh
+api-man doctor
+api-man storage
+api-man update
+api-man uninstall-app
+```
+
+`doctor` prints install status, app/package versions, schema compatibility, and
+plain next steps such as `api-man update` when the native app is missing or
+stale. Add `--json` when an AI/tooling workflow needs the same data as a
+structured contract.
+
+`uninstall-app` removes the npm-installed `ApiMan.app` and install manifest. It
+does not delete the local workspace database at
+`~/Library/Application Support/ApiMan/apiman.sqlite`.
 
 Before publishing a dogfood build:
 

@@ -43,6 +43,12 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 if (!doctor.installed) {
   throw new Error("Expected npm install to install the native app.");
 }
+if (doctor.ready !== true || !Array.isArray(doctor.issues) || doctor.issues.length !== 0) {
+  throw new Error(`Expected doctor to report a ready install, got ${JSON.stringify(doctor.issues)}`);
+}
+if (!Array.isArray(doctor.actions) || !doctor.actions.some((action) => action.includes("api-man open"))) {
+  throw new Error(`Expected doctor to include open guidance, got ${JSON.stringify(doctor.actions)}`);
+}
 if (actualPath !== expectedPath) {
   throw new Error(`Unexpected native app path: ${doctor.appPath}`);
 }
@@ -84,15 +90,56 @@ if (actualPath !== expectedPath) {
 }
 NODE
 
+APP_PID=""
 for _ in $(seq 1 40); do
   APP_PID="$(pgrep -f "$REAL_APP_EXEC" | head -1 || true)"
   if [[ -n "$APP_PID" ]]; then
     swift "$ROOT_DIR/scripts/check-macos-window.swift" "$APP_PID"
-    echo "npm install flow check passed."
-    exit 0
+    break
   fi
   sleep 0.25
 done
 
-echo "Expected npm-installed ApiMan app to launch." >&2
-exit 1
+if [[ -z "$APP_PID" ]]; then
+  echo "Expected npm-installed ApiMan app to launch." >&2
+  exit 1
+fi
+
+API_MAN_APP_INSTALL_DIR="$APP_INSTALL_DIR" API_MAN_SUPPORT_DIR="$SUPPORT_DIR" "$BIN" uninstall-app --json >"$TMP_DIR/uninstall.json"
+node - "$TMP_DIR/uninstall.json" "$APP_INSTALL_DIR" "$SUPPORT_DIR" <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const [uninstallPath, installDir, supportDir] = process.argv.slice(2);
+const result = JSON.parse(fs.readFileSync(uninstallPath, "utf8"));
+const appPath = path.join(installDir, "ApiMan.app");
+const manifestPath = path.join(supportDir, "npm-native-app.json");
+
+if (result.status !== "uninstalled") {
+  throw new Error(`Expected uninstall status, got ${result.status}`);
+}
+if (!result.removedApp || fs.existsSync(appPath)) {
+  throw new Error("Expected uninstall-app to remove the native app bundle.");
+}
+if (!result.removedManifest || fs.existsSync(manifestPath)) {
+  throw new Error("Expected uninstall-app to remove the install manifest.");
+}
+NODE
+
+API_MAN_APP_INSTALL_DIR="$APP_INSTALL_DIR" API_MAN_SUPPORT_DIR="$SUPPORT_DIR" "$BIN" doctor --json >"$TMP_DIR/doctor-after-uninstall.json"
+node - "$TMP_DIR/doctor-after-uninstall.json" <<'NODE'
+const fs = require("node:fs");
+const [doctorPath] = process.argv.slice(2);
+const doctor = JSON.parse(fs.readFileSync(doctorPath, "utf8"));
+
+if (doctor.ready !== false || doctor.installed !== false) {
+  throw new Error(`Expected doctor to report a missing native app, got ready=${doctor.ready} installed=${doctor.installed}`);
+}
+if (!doctor.issues.some((issue) => issue.code === "native_app_missing")) {
+  throw new Error(`Expected native_app_missing issue, got ${JSON.stringify(doctor.issues)}`);
+}
+if (!doctor.actions.some((action) => action.includes("api-man update"))) {
+  throw new Error(`Expected update recovery action, got ${JSON.stringify(doctor.actions)}`);
+}
+NODE
+
+echo "npm install flow check passed."
